@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Flores y Música para Ti!</title>
+    
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #f0f8ff;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .flower-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(5px);
+        }
+
+        .message {
+            position: relative;
+            z-index: 100;
+            color: #333;
+            text-shadow: 2px 2px 4px #fff;
+            text-align: center;
+            margin: 10px;
+            opacity: 0;
+            animation: fadeInMessage 2s forwards;
+            animation-delay: 1s;
+        }
+        
+        @keyframes fadeInMessage {
+            to {
+                opacity: 1;
+            }
+        }
+        
+        .flower {
+            position: absolute;
+            bottom: -50px;
+            transform-origin: center;
+            opacity: 0;
+            animation: growAndFloat 15s linear infinite;
+        }
+
+        .flower .petal {
+            position: absolute;
+            background-color: #ffd700;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            box-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .flower .center {
+            position: absolute;
+            background-color: #ffa500;
+            border-radius: 50%;
+            z-index: 1;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.3);
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        @keyframes growAndFloat {
+            0% {
+                transform: translateY(0) scale(0.5) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                transform: translateY(-20%) scale(1) rotate(20deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) scale(1.2) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* ESTILOS DEL REPRODUCTOR DE MÚSICA */
+        .music-player {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 101; /* Asegura que esté por encima de todo */
+            width: 300px;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            transition: all 0.3s ease;
+        }
+
+        .music-player:hover {
+            background-color: rgba(255, 255, 255, 0.95);
+        }
+
+        .play-pause-btn {
+            background: #ffb300;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .play-pause-btn:hover {
+            background: #ffa500;
+            transform: scale(1.1);
+        }
+
+        .progress-bar-container {
+            flex-grow: 1;
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            margin: 0 15px;
+            cursor: pointer;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: #ffb300;
+            border-radius: 4px;
+            transition: width 0.1s linear;
+        }
+    </style>
+</head>
+<body>
+    <div class="flower-container" id="flowerContainer">
+        <h1 class="message">Para mi novia, [Nombre de tu novia]</h1>
+        <h2 class="message" style="animation-delay: 2s;">¡Feliz 21 de Septiembre! ❤️</h2>
+    </div>
+
+    <div class="music-player">
+        <button id="playPauseBtn" class="play-pause-btn">▶</button>
+        <div id="progressBarContainer" class="progress-bar-container">
+            <div id="progressBar" class="progress-bar"></div>
+        </div>
+        <audio id="audioPlayer" loop>
+            <source src="mi_cancion.mp3" type="audio/mpeg">
+            Tu navegador no soporta el elemento de audio.
+        </audio>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.getElementById('flowerContainer');
+            const numberOfInitialFlowers = 25;
+            const audioPlayer = document.getElementById('audioPlayer');
+            const playPauseBtn = document.getElementById('playPauseBtn');
+            const progressBarContainer = document.getElementById('progressBarContainer');
+            const progressBar = document.getElementById('progressBar');
+
+            /* LÓGICA DE LAS FLORES */
+            function createFlower() {
+                const flowerDiv = document.createElement('div');
+                flowerDiv.classList.add('flower');
+                const numPetals = 8;
+                const petalBaseSize = Math.random() * 10 + 5;
+                const flowerSize = petalBaseSize * 5;
+                
+                for (let i = 0; i < numPetals; i++) {
+                    const petal = document.createElement('div');
+                    petal.classList.add('petal');
+                    petal.style.width = `${petalBaseSize * 1.5}px`;
+                    petal.style.height = `${petalBaseSize * 3}px`;
+                    const angle = i * (360 / numPetals);
+                    petal.style.transform = `rotate(${angle}deg) translate(0, ${flowerSize / 4}px)`;
+                    petal.style.left = `calc(50% - ${petalBaseSize * 0.75}px)`;
+                    petal.style.top = `calc(50% - ${petalBaseSize * 1.5}px)`;
+                    flowerDiv.appendChild(petal);
+                }
+
+                const center = document.createElement('div');
+                center.classList.add('center');
+                center.style.width = `${flowerSize / 2}px`;
+                center.style.height = `${flowerSize / 2}px`;
+                flowerDiv.appendChild(center);
+
+                const x = Math.random() * window.innerWidth;
+                flowerDiv.style.left = `${x}px`;
+                flowerDiv.style.width = `${flowerSize}px`;
+                flowerDiv.style.height = `${flowerSize}px`;
+
+                const animationDuration = 15;
+                const delay = Math.random() * animationDuration;
+                flowerDiv.style.animationDelay = `-${delay}s`;
+                
+                container.appendChild(flowerDiv);
+            }
+
+            for (let i = 0; i < numberOfInitialFlowers; i++) {
+                createFlower();
+            }
+
+            setInterval(createFlower, 500);
+
+            /* LÓGICA DEL REPRODUCTOR DE MÚSICA */
+            playPauseBtn.addEventListener('click', () => {
+                if (audioPlayer.paused) {
+                    audioPlayer.play();
+                    playPauseBtn.textContent = '⏸';
+                } else {
+                    audioPlayer.pause();
+                    playPauseBtn.textContent = '▶';
+                }
+            });
+
+            audioPlayer.addEventListener('timeupdate', () => {
+                const progress = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+                progressBar.style.width = `${progress}%`;
+            });
+
+            progressBarContainer.addEventListener('click', (e) => {
+                const clickPosition = e.offsetX / progressBarContainer.offsetWidth;
+                audioPlayer.currentTime = clickPosition * audioPlayer.duration;
+            });
+
+            // Si la canción termina, la reinicia y cambia el botón a play
+            audioPlayer.addEventListener('ended', () => {
+                playPauseBtn.textContent = '▶';
+                audioPlayer.currentTime = 0;
+            });
+        });
+    </script>
+</body>
+</html>
